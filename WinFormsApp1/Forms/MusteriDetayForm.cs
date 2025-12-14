@@ -3,6 +3,7 @@ using System.Windows.Forms;
 using System.Drawing;
 using System.Linq;
 using WinFormsApp1.Models;
+using WinFormsApp1.Helpers;
 
 namespace WinFormsApp1
 {
@@ -202,6 +203,10 @@ Soyad = txtSoyad.Text,
       }
 
      db.SaveChanges();
+                
+                // Diðer formlara bildirim gönder
+                DataChangedEventManager.OnMusteriDataChanged();
+                
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

@@ -1,154 +1,202 @@
 ﻿using System;
-using System.Windows.Forms;
 using System.Drawing;
 using System.Linq;
+using System.Windows.Forms;
 using WinFormsApp1.Models;
+using WinFormsApp1.Helpers;
+using Microsoft.EntityFrameworkCore;
 
 namespace WinFormsApp1
 {
     public class LoginForm : Form
     {
-        private TeknikServisContext db = new TeknikServisContext();
         private TextBox txtKullaniciAdi;
         private TextBox txtSifre;
+        private Button btnGiris;
+        private readonly TeknikServisContext db = new TeknikServisContext();
+ public static Personel GirisYapanPersonel { get; private set; }
 
-public LoginForm()
+        public LoginForm()
         {
- InitializeLoginForm();
-        }
+        InitializeLoginForm();
+   }
 
-        private void InitializeLoginForm()
+ private void InitializeLoginForm()
         {
-       this.Text = "Teknik Servis Otomasyonu - Giriş";
-            this.Size = new Size(400, 500);
+            this.Text = "Giriş Yap";
+          this.Size = new Size(400, 500);
             this.StartPosition = FormStartPosition.CenterScreen;
-   this.FormBorderStyle = FormBorderStyle.FixedDialog;
-     this.MaximizeBox = false;
-       this.MinimizeBox = false;
-        this.BackColor = Color.White;
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+       this.MaximizeBox = false;
+this.MinimizeBox = false;
+ this.BackColor = Color.White;
 
-  // Logo/İkon
-         var picLogo = new PictureBox
-            {
-       Size = new Size(100, 100),
-  Location = new Point(150, 40),
-        BackColor = Color.FromArgb(52, 73, 94),
-       Image = null // Logo eklenebilir
-            };
-picLogo.SizeMode = PictureBoxSizeMode.StretchImage;
-
-            // Başlık
-            var lblTitle = new Label
- {
-           Text = "Teknik Servis\nOtomasyonu",
-    Font = new Font("Segoe UI", 18, FontStyle.Bold),
-         ForeColor = Color.FromArgb(52, 73, 94),
-        TextAlign = ContentAlignment.MiddleCenter,
-      Size = new Size(300, 80),
-      Location = new Point(50, 150)
-            };
-
-  // Kullanıcı adı
-        var lblKullaniciAdi = new Label
-    {
-            Text = "Kullanıcı Adı",
- Font = new Font("Segoe UI", 10),
-      ForeColor = Color.FromArgb(52, 73, 94),
-         Location = new Point(50, 240),
-    AutoSize = true
+      // Logo/Başlık
+     var lblBaslik = new Label
+         {
+     Text = "Teknik Servis Otomasyonu",
+      Font = new Font("Segoe UI", 24, FontStyle.Bold),
+                ForeColor = Color.FromArgb(52, 73, 94),
+             TextAlign = ContentAlignment.MiddleCenter,
+   Size = new Size(300, 100),
+     Location = new Point(50, 40)
           };
 
-            txtKullaniciAdi = new TextBox
-            {
-      Location = new Point(50, 265),
-        Size = new Size(300, 30),
-         Font = new Font("Segoe UI", 12),
-       BorderStyle = BorderStyle.FixedSingle
-        };
+       // Kullanıcı Adı
+          var lblKullaniciAdi = new Label
+      {
+     Text = "Kullanıcı Adı",
+     Font = new Font("Segoe UI", 10),
+   Size = new Size(300, 20),
+      Location = new Point(50, 160)
+ };
 
-          // Şifre
-          var lblSifre = new Label
-     {
+      txtKullaniciAdi = new TextBox
+            {
+     Size = new Size(300, 30),
+     Location = new Point(50, 185),
+                Font = new Font("Segoe UI", 12),
+  BorderStyle = BorderStyle.FixedSingle
+};
+
+            // Şifre
+    var lblSifre = new Label
+    {
     Text = "Şifre",
-          Font = new Font("Segoe UI", 10),
-       ForeColor = Color.FromArgb(52, 73, 94),
-           Location = new Point(50, 305),
-      AutoSize = true
-    };
+      Font = new Font("Segoe UI", 10),
+     Size = new Size(300, 20),
+ Location = new Point(50, 230)
+     };
 
-            txtSifre = new TextBox
+ txtSifre = new TextBox
             {
-            Location = new Point(50, 330),
-        Size = new Size(300, 30),
-       Font = new Font("Segoe UI", 12),
- BorderStyle = BorderStyle.FixedSingle,
-                PasswordChar = '●'
+                Size = new Size(300, 30),
+       Location = new Point(50, 255),
+    Font = new Font("Segoe UI", 12),
+      BorderStyle = BorderStyle.FixedSingle,
+          PasswordChar = '●'
             };
 
-         // Giriş butonu
-         var btnGiris = new Button
-            {
-          Text = "Giriş Yap",
-   Size = new Size(300, 45),
-                Location = new Point(50, 380),
-          FlatStyle = FlatStyle.Flat,
-  BackColor = Color.FromArgb(52, 73, 94),
-              ForeColor = Color.White,
-        Font = new Font("Segoe UI", 12)
-       };
-   btnGiris.FlatAppearance.BorderSize = 0;
-            btnGiris.Click += BtnGiris_Click;
+          // Giriş Butonu
+  btnGiris = new Button
+     {
+         Text = "Giriş Yap",
+       Size = new Size(300, 45),
+    Location = new Point(50, 320),
+  FlatStyle = FlatStyle.Flat,
+ BackColor = Color.FromArgb(52, 73, 94),
+           ForeColor = Color.White,
+         Font = new Font("Segoe UI", 12)
+    };
+       btnGiris.FlatAppearance.BorderSize = 0;
+   btnGiris.Click += BtnGiris_Click;
 
-     // Kontrolleri forma ekle
-this.Controls.AddRange(new Control[]
-            {
-     picLogo,
-                lblTitle,
-   lblKullaniciAdi,
-     txtKullaniciAdi,
+    
+ 
+
+         
+     var lblVersion = new Label
+         {
+        Text = "Version 1.0",
+Font = new Font("Segoe UI", 8),
+   ForeColor = Color.Gray,
+     TextAlign = ContentAlignment.MiddleCenter,
+    Size = new Size(300, 20),
+      Location = new Point(50, 400)
+            };
+
+            this.Controls.AddRange(new Control[]
+     {
+   lblBaslik,
+      lblKullaniciAdi,
+    txtKullaniciAdi,
         lblSifre,
-      txtSifre,
-            btnGiris
-            });
+            txtSifre,
+    btnGiris,
+      lblVersion
+  });
 
-            // Enter tuşu ile giriş
-   this.AcceptButton = btnGiris;
+       // Enter key handler
+ this.AcceptButton = btnGiris;
+
+            // Add hover effects
+         btnGiris.MouseEnter += (s, e) => btnGiris.BackColor = Color.FromArgb(72, 93, 114);
+            btnGiris.MouseLeave += (s, e) => btnGiris.BackColor = Color.FromArgb(52, 73, 94);
+
+            // Input validation and real-time feedback
+txtKullaniciAdi.TextChanged += ValidateInput;
+          txtSifre.TextChanged += ValidateInput;
     }
 
+      private void ValidateInput(object sender, EventArgs e)
+        {
+  btnGiris.Enabled = !string.IsNullOrWhiteSpace(txtKullaniciAdi.Text) && 
+    !string.IsNullOrWhiteSpace(txtSifre.Text);
+        }
+
         private void BtnGiris_Click(object sender, EventArgs e)
-        {
-       if (string.IsNullOrWhiteSpace(txtKullaniciAdi.Text) || string.IsNullOrWhiteSpace(txtSifre.Text))
             {
-       MessageBox.Show("Lütfen kullanıcı adı ve şifre giriniz.", "Uyarı",
-       MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        return;
-            }
-
-    try
-        {
-        var personel = db.Personel.FirstOrDefault(p =>
-   p.KullaniciAdi == txtKullaniciAdi.Text &&
-       p.Sifre == txtSifre.Text &&
-              p.AktifMi);
-
-                if (personel != null)
-     {
-             this.Hide();
-       var mainForm = new Form1();
-  mainForm.FormClosed += (s, args) => this.Close();
-        mainForm.Show();
+                if (!DatabaseConnectionHelper.EnsureConnection(db, this))
+                {
+                    MessageBox.Show("Veritabanı bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edin.", 
+                        "Bağlantı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
- else
+
+                try
+                {
+           btnGiris.Enabled = false;
+              Cursor = Cursors.WaitCursor;
+
+        var personel = db.Personel
+        .FirstOrDefault(p => p.KullaniciAdi == txtKullaniciAdi.Text && 
+       p.Sifre == txtSifre.Text && 
+           p.AktifMi);
+
+  if (personel != null)
+      {
+            GirisYapanPersonel = personel;
+           this.DialogResult = DialogResult.OK;
+   this.Close();
+       }
+      else
        {
-    MessageBox.Show("Kullanıcı adı veya şifre hatalı!", "Hata",
-     MessageBoxButtons.OK, MessageBoxIcon.Error);
- }
+     MessageBox.Show("Kullanıcı adı veya şifre hatalı!", "Hata", 
+   MessageBoxButtons.OK, MessageBoxIcon.Error);
+     txtSifre.Clear();
+    txtSifre.Focus();
+                }
+  }
+            catch (Exception ex)
+       {
+ MessageBox.Show($"Giriş yapılırken bir hata oluştu: {ex.Message}", "Hata", 
+        MessageBoxButtons.OK, MessageBoxIcon.Error);
+   }
+            finally
+            {
+           btnGiris.Enabled = true;
+        Cursor = Cursors.Default;
             }
-          catch (Exception ex)
-  {
-     MessageBox.Show($"Giriş yapılırken bir hata oluştu: {ex.Message}", "Hata",
-             MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+ protected override void OnFormClosing(FormClosingEventArgs e)
+     {
+    if (this.DialogResult != DialogResult.OK && 
+  MessageBox.Show("Uygulamadan çıkmak istediğinize emin misiniz?", "Çıkış", 
+          MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+        {
+         e.Cancel = true;
+        }
+   base.OnFormClosing(e);
+      }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db?.Dispose();
             }
+            base.Dispose(disposing);
         }
     }
 }

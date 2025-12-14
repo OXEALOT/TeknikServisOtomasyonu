@@ -62,7 +62,7 @@ this.Padding = new Padding(20);
  ("Servis No:", odeme.ServisKayit.ServisID.ToString()),
                 ("Cihaz:", $"{odeme.ServisKayit.Cihaz.Marka} {odeme.ServisKayit.Cihaz.Model}"),
  ("Toplam Tutar:", odeme.ServisKayit.ToplamTutar.ToString("C")),
-  ("Kalan Tutar:", (odeme.ServisKayit.ToplamTutar - odeme.ServisKayit.Odemeler.Sum(o => o.OdemeMiktari)).ToString("C"))
+  ("Kalan Tutar:", (odeme.ServisKayit.ToplamTutar - db.Odemeler.Where(o => o.ServisID == odeme.ServisKayit.ServisID).Sum(o => (decimal?)o.OdemeMiktari) ?? 0).ToString("C"))
         });
 
          // Ödeme bilgileri
@@ -154,8 +154,8 @@ this.Padding = new Padding(20);
     .Include(o => o.ServisKayit)
         .ThenInclude(s => s.Musteri)
      .Include(o => o.ServisKayit.Cihaz)
-        .Include(o => o.ServisKayit.Odemeler)
-           .FirstOrDefault(o => o.OdemeID == odemeId);
+        // .Include(o => o.ServisKayit.Odemeler) // Bu satırı kaldırın
+        .FirstOrDefault(o => o.OdemeID == odemeId);
     }
 
         private void BtnYazdir_Click(object sender, EventArgs e)

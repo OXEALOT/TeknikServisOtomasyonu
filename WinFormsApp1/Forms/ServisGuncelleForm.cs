@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using WinFormsApp1.Models;
 using Microsoft.EntityFrameworkCore;
+using WinFormsApp1.Helpers;
 
 namespace WinFormsApp1
 {
@@ -20,6 +21,11 @@ private ComboBox cmbDurum;
         {
             this.servisId = servisId;
             InitializeServisGuncelleForm();
+        }
+
+        private bool EnsureConnection()
+        {
+            return DatabaseConnectionHelper.EnsureConnection(db, this);
         }
 
      private void InitializeServisGuncelleForm()
@@ -172,14 +178,34 @@ Font = new Font("Segoe UI", 10),
 
         private void LoadServisKayit()
         {
-       servisKayit = db.ServisKayitlari
-        .Include(s => s.Musteri)
-             .Include(s => s.Cihaz)
-        .FirstOrDefault(s => s.ServisID == servisId);
-      }
+            if (!EnsureConnection())
+            {
+                servisKayit = null;
+                return;
+            }
+
+            try
+            {
+                servisKayit = db.ServisKayitlari
+                    .Include(s => s.Musteri)
+                    .Include(s => s.Cihaz)
+                    .FirstOrDefault(s => s.ServisID == servisId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Veritabaný baðlantý hatasý: {ex.Message}", "Baðlantý Hatasý",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                servisKayit = null;
+            }
+        }
 
         private void BtnGuncelle_Click(object sender, EventArgs e)
         {
+            if (!EnsureConnection())
+            {
+                return;
+            }
+
             try
             {
        servisKayit.Durum = cmbDurum.Text;
